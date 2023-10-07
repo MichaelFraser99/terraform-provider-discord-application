@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  tests:
+  plan-apply:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -17,21 +17,42 @@ jobs:
     - name: Install Provider
       run: |
         make install
-    - name: Terraform Plan
+    - name: Setup Terraform RC
       run: |
         cat > ~/.terraformrc <<EOM
         provider_installation {
           dev_overrides {
             "michaelfraser99/dev/discord-application" = "`go env GOPATH`/bin"
           }
-        
+
           direct {}
         }
         EOM
         cat ~/.terraformrc
+    - name: Terraform Plan, Apply
+      run: |
         cd ./.github/test-resources
         terraform plan -out=tfplan
         terraform apply -auto-approve tfplan
+        terraform destroy -auto-approve
+      env:
+        TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
+        TF_VAR_application_id: ${{ secrets.DISCORD_APPLICATION_ID }}
+  destroy:
+    if: ${{ always() }}
+    needs: [plan-apply]
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-go@v4
+      with:
+        go-version-file: 'go.mod'
+    - uses: hashicorp/setup-terraform@v2
+    - name: Terraform Destroy
+      run: |
+        cd ./.github/test-resources
         terraform destroy -auto-approve
       env:
         TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
