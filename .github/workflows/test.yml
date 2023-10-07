@@ -29,7 +29,9 @@ jobs:
         }
         EOM
         cat ~/.terraformrc
+        echo "-----"
         ls `go env GOPATH`/bin/
+        echo "-----"
         cd ./.github/test-resources
         terraform plan
       env:
