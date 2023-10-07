@@ -16,7 +16,7 @@ jobs:
     - uses: hashicorp/setup-terraform@v2
     - name: Install Provider
       run: |
-        make install-provider
+        make install
     - name: Terraform Plan
       run: |
         cat > ~/.terraformrc <<EOM
@@ -29,9 +29,6 @@ jobs:
         }
         EOM
         cat ~/.terraformrc
-        echo "-----"
-        ls `go env GOPATH`/bin/ | cat
-        echo "-----"
         cd ./.github/test-resources
         terraform plan
       env:
