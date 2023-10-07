@@ -1,6 +1,6 @@
 module github.com/MichaelFraser99/terraform-provider-discord-application
 
-go 1.20
+go 1.21
 
 require (
 	github.com/MichaelFraser99/discord-application-sdk v1.1.1
