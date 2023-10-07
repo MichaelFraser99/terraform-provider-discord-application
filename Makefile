@@ -1,4 +1,4 @@
-HOSTNAME=MichaelFraser99
+HOSTNAME=michaelfraser99
 NAMESPACE=dev
 NAME=discord-application
 BINARY=terraform-provider-${NAME}
