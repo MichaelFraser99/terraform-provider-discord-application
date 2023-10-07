@@ -28,7 +28,11 @@ type commandResourceModel struct {
 	Name          types.String `tfsdk:"name"`
 	Description   types.String `tfsdk:"description"`
 	Type          types.Int64  `tfsdk:"type"`
+	Options       types.List   `tfsdk:"options"`
 	LastUpdated   types.String `tfsdk:"last_updated"`
+}
+
+type commandResourceOption struct {
 }
 
 func (c *commandResourceModel) fromCommand(command *model.ApplicationCommand) {
