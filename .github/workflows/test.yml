@@ -22,7 +22,7 @@ jobs:
         cat > ~/.terraformrc <<EOM
         provider_installation {
           dev_overrides {
-            "michaelfraser99/dev/discord-application" = "${GOPATH}/bin"
+            "michaelfraser99/dev/discord-application" = "`go env GOPATH`/bin"
           }
         
           direct {}
