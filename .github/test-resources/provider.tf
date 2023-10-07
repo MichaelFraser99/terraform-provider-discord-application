@@ -1,8 +1,8 @@
 terraform {
   required_providers {
     discord-application = {
-      source = "MichaelFraser99/discord-application"
-      version = "0.1.2"
+      source  = "MichaelFraser99/dev/discord-application"
+      version = "dev"
     }
   }
 }

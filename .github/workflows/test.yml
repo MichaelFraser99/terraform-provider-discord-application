@@ -17,3 +17,9 @@ jobs:
     - name: Install Provider
       run: |
         make install-provider
+    - name: Make Plan
+      run: |
+        make plan
+      env:
+        TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
+        TF_VAR_application_id: ${{ secrets.DISCORD_APPLICATION_ID }}
