@@ -30,7 +30,9 @@ jobs:
         EOM
         cat ~/.terraformrc
         cd ./.github/test-resources
-        terraform plan
+        terraform plan -out=tfplan
+        terraform apply -auto-approve tfplan
+        terraform destroy -auto-approve
       env:
         TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
         TF_VAR_application_id: ${{ secrets.DISCORD_APPLICATION_ID }}
