@@ -34,7 +34,6 @@ jobs:
         cd ./.github/test-resources
         terraform plan -out=tfplan
         terraform apply -auto-approve tfplan
-        terraform destroy -auto-approve
       env:
         TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
         TF_VAR_application_id: ${{ secrets.DISCORD_APPLICATION_ID }}
@@ -50,6 +49,18 @@ jobs:
       with:
         go-version-file: 'go.mod'
     - uses: hashicorp/setup-terraform@v2
+    - name: Setup Terraform RC
+      run: |
+        cat > ~/.terraformrc <<EOM
+        provider_installation {
+          dev_overrides {
+            "michaelfraser99/dev/discord-application" = "`go env GOPATH`/bin"
+          }
+
+          direct {}
+        }
+        EOM
+        cat ~/.terraformrc
     - name: Terraform Destroy
       run: |
         cd ./.github/test-resources
