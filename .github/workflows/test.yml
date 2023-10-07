@@ -19,8 +19,6 @@ jobs:
         make install-provider
     - name: Terraform Plan
       run: |
-        echo $GOBIN
-        go env
         cat > ~/.terraformrc <<EOM
         provider_installation {
           dev_overrides {
@@ -30,7 +28,7 @@ jobs:
           direct {}
         }
         EOM
-          
+        cat ~/.terraformrc
         cd ./.github/test-resources
         terraform plan
       env:
