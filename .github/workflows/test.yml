@@ -15,4 +15,6 @@ jobs:
         go-version-file: 'go.mod'
     - uses: hashicorp/setup-terraform@v2
     - name: Install Provider
-      run: make install
+      run: |
+        make install
+        terraform-provider-discord-application -v
