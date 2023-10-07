@@ -28,7 +28,7 @@ type commandResourceModel struct {
 	Name          types.String `tfsdk:"name"`
 	Description   types.String `tfsdk:"description"`
 	Type          types.Int64  `tfsdk:"type"`
-	Options       types.List   `tfsdk:"options"`
+	Options       types.List   `tfsdk:"options"` //todo
 	LastUpdated   types.String `tfsdk:"last_updated"`
 }
 
