@@ -16,5 +16,4 @@ jobs:
     - uses: hashicorp/setup-terraform@v2
     - name: Install Provider
       run: |
-        make install
-        terraform-provider-discord-application -v
+        make install-provider
