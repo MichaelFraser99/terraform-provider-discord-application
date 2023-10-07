@@ -2,7 +2,7 @@ HOSTNAME=MichaelFraser99
 NAMESPACE=dev
 NAME=discord-application
 BINARY=terraform-provider-${NAME}
-VERSION=dev
+VERSION=0.0.0
 OS_ARCH=darwin_amd64
 
 default: install

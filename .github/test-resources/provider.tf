@@ -2,7 +2,7 @@ terraform {
   required_providers {
     discord-application = {
       source  = "MichaelFraser99/dev/discord-application"
-      version = "dev"
+      version = "0.0.0"
     }
   }
 }
