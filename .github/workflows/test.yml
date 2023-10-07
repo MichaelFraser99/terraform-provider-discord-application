@@ -21,16 +21,15 @@ jobs:
       run: |
         cat > ~/.terraformrc <<EOM
         provider_installation {
-
           dev_overrides {
             "michaelfraser99/dev/discord-application" = "${GOPATH}/bin"
           }
+        
           direct {}
         }
         EOM
           
         cd ./.github/test-resources
-        terraform init
         terraform plan
       env:
         TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
