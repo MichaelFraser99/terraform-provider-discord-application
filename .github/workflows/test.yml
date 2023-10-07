@@ -49,6 +49,9 @@ jobs:
       with:
         go-version-file: 'go.mod'
     - uses: hashicorp/setup-terraform@v2
+    - name: Install Provider
+      run: |
+        make install
     - name: Setup Terraform RC
       run: |
         cat > ~/.terraformrc <<EOM
