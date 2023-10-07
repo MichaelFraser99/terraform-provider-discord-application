@@ -30,7 +30,7 @@ jobs:
         EOM
         cat ~/.terraformrc
         echo "-----"
-        ls `go env GOPATH`/bin/
+        ls `go env GOPATH`/bin/ | cat
         echo "-----"
         cd ./.github/test-resources
         terraform plan
