@@ -19,6 +19,7 @@ jobs:
         make install-provider
     - name: Terraform Plan
       run: |
+        cd ./.github/test-resources
         terraform plan
       env:
         TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
