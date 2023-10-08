@@ -8,8 +8,8 @@ github.com/Masterminds/semver/v3 v3.1.1/go.mod h1:VPu/7SZ7ePZ3QOrcuXROw5FAcLl4a0
 github.com/Masterminds/sprig/v3 v3.2.1/go.mod h1:UoaO7Yp8KlPnJIYWTFkMaqPUYKTfGFPhxNuwnnxkKlk=
 github.com/Masterminds/sprig/v3 v3.2.2 h1:17jRggJu518dr3QaafizSXOjKYp94wKfABxUmyxvxX8=
 github.com/Masterminds/sprig/v3 v3.2.2/go.mod h1:UoaO7Yp8KlPnJIYWTFkMaqPUYKTfGFPhxNuwnnxkKlk=
-github.com/MichaelFraser99/discord-application-sdk v1.1.1 h1:OjRa0X6s8TZd/zTmd8YPSI87Xdfe6O7RnqY9wgCieIA=
-github.com/MichaelFraser99/discord-application-sdk v1.1.1/go.mod h1:zdrVN8RjcSbNZf+QjqFT/ypVcN5WwG3wMNgOuDP9l0A=
+github.com/MichaelFraser99/discord-application-sdk v1.1.2 h1:na/tzjuAmyWy49FGayx0pLAmzSdE1Jy/VPSAkv5Te58=
+github.com/MichaelFraser99/discord-application-sdk v1.1.2/go.mod h1:zdrVN8RjcSbNZf+QjqFT/ypVcN5WwG3wMNgOuDP9l0A=
 github.com/Microsoft/go-winio v0.4.14/go.mod h1:qXqCSQ3Xa7+6tgxaGTIe4Kpcdsi+P8jBhyzoq1bpyYA=
 github.com/Microsoft/go-winio v0.4.16 h1:FtSW/jqD+l4ba5iPBj9CODVtgfYAD8w2wS923g/cFDk=
 github.com/Microsoft/go-winio v0.4.16/go.mod h1:XB6nPKklQyQ7GC9LdcBEcBl8PF76WugXOPRXwdLnMv0=

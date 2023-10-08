@@ -3,7 +3,7 @@ module github.com/MichaelFraser99/terraform-provider-discord-application
 go 1.21
 
 require (
-	github.com/MichaelFraser99/discord-application-sdk v1.1.1
+	github.com/MichaelFraser99/discord-application-sdk v1.1.2
 	github.com/hashicorp/terraform-plugin-docs v0.14.1
 	github.com/hashicorp/terraform-plugin-framework v1.2.0
 )
