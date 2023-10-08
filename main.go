@@ -31,7 +31,7 @@ func main() {
 	}
 
 	opts := providerserver.ServeOpts{
-		Address: "MichaelFraser99/discord-application",
+		Address: "registry.terraform.io/MichaelFraser99/discord-application",
 		Debug:   debug,
 	}
 
