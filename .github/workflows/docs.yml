@@ -19,3 +19,4 @@ jobs:
       - name: Generate Docs
         run: |
           make generate
+          git status
