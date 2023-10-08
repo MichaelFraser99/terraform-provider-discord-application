@@ -9,14 +9,14 @@ permissions:
   contents: write
 
 jobs:
-  docs-generation:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v4
         with:
           go-version-file: 'go.mod'
-      - name: Generate Docs
+      - name: Check for changes
         run: |
           make generate
-          git status
+          git status | grep -q "nothing to commit, working tree clean"
