@@ -273,6 +273,17 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 		Description: plan.Description.ValueStringPointer(),
 	}
 
+	var options []model.ApplicationCommandOption
+	for _, option := range *plan.Options {
+		options = append(options, model.ApplicationCommandOption{
+			Name:        option.Name.ValueString(),
+			Description: option.Description.ValueString(),
+			Type:        int(option.Type.ValueInt64()),
+			Required:    option.Required.ValueBool(),
+		})
+	}
+	command.Options = &options
+
 	// Update existing command
 	updatedCommand, sdkResponse, err := c.client.ApplicationCommand.PatchCommand(ctx, plan.ApplicationID.ValueString(), state.CommandID.ValueString(), &command)
 	if err != nil {
