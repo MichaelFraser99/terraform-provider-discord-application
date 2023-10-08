@@ -18,6 +18,20 @@ resource "discord-application_command" "poke" {
   name = "poke"
   description = "a poke to the application"
   type = 1
+  options = [
+    {
+      name = "user"
+      description = "the user to poke"
+      type = 6
+      required = true
+    },
+    {
+      name = "message"
+      description = "the message to send"
+      type = 3
+      required = false
+    }
+  ]
 }
 ```
 
@@ -31,10 +45,27 @@ resource "discord-application_command" "poke" {
 - `name` (String) The name of the command - matches the command a user would type in discord
 - `type` (Number) The type of command - see discord application API documentation for more info
 
+### Optional
+
+- `options` (Attributes List) The options for the command (see [below for nested schema](#nestedatt--options))
+
 ### Read-Only
 
 - `command_id` (String) The ID of the command
 - `last_updated` (String) The last time the command was updated
+
+<a id="nestedatt--options"></a>
+### Nested Schema for `options`
+
+Required:
+
+- `name` (String) The option's name / value
+- `required` (Boolean) Whether the option is required
+- `type` (Number) The type of command - see discord application API documentation for more info
+
+Optional:
+
+- `description` (String) The option's description
 
 ## Import
 

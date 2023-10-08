@@ -1,0 +1,29 @@
+name: Documentation
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v4
+        with:
+          go-version-file: 'go.mod'
+      - name: Check for changes
+        run: |
+          make generate
+          if git status | grep -q "nothing to commit, working tree clean" ; then
+            echo "No changes detected"
+            exit 0
+          else
+            echo "Changes detected, have you run make generate?"
+            exit 1
+          fi
+          

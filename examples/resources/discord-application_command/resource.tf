@@ -3,4 +3,18 @@ resource "discord-application_command" "poke" {
   name = "poke"
   description = "a poke to the application"
   type = 1
+  options = [
+    {
+      name = "user"
+      description = "the user to poke"
+      type = 6
+      required = true
+    },
+    {
+      name = "message"
+      description = "the message to send"
+      type = 3
+      required = false
+    }
+  ]
 }
