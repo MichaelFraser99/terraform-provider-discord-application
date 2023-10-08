@@ -55,10 +55,7 @@ func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 				Name:        types.StringValue(option.Name),
 				Description: types.StringValue(option.Description),
 				Type:        types.Int64Value(int64(option.Type)),
-			}
-
-			if option.Required != nil {
-				cOption.Required = types.BoolValue(*option.Required)
+				Required:    types.BoolValue(option.Required),
 			}
 
 			options = append(options, cOption)
@@ -173,6 +170,19 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 		Name:        plan.Name.ValueString(),
 		Description: plan.Description.ValueString(),
 		Type:        utils.Int(int(plan.Type.ValueInt64())),
+	}
+
+	if plan.Options != nil {
+		var options []model.ApplicationCommandOption
+		for _, option := range *plan.Options {
+			options = append(options, model.ApplicationCommandOption{
+				Name:        option.Name.ValueString(),
+				Description: option.Description.ValueString(),
+				Type:        int(option.Type.ValueInt64()),
+				Required:    option.Required.ValueBool(),
+			})
+		}
+		createApplicationCommand.Options = &options
 	}
 
 	// Create new command

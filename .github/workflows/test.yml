@@ -37,6 +37,7 @@ jobs:
       env:
         TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
         TF_VAR_application_id: ${{ secrets.DISCORD_APPLICATION_ID }}
+        TF_LOG: DEBUG
     - name: Terraform Destroy
       if: ${{ always() }}
       run: |
@@ -45,3 +46,4 @@ jobs:
       env:
         TF_VAR_bot_token: ${{ secrets.DISCORD_BOT_TOKEN }}
         TF_VAR_application_id: ${{ secrets.DISCORD_APPLICATION_ID }}
+        TF_LOG: DEBUG
