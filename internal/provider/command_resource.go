@@ -33,11 +33,20 @@ type CommandResourceModel struct {
 }
 
 type CommandResourceOptionModel struct {
-	Name        types.String `tfsdk:"name"`
-	Description types.String `tfsdk:"description"`
-	Type        types.Int64  `tfsdk:"type"`
-	Required    types.Bool   `tfsdk:"required"`
+	Name        types.String                         `tfsdk:"name"`
+	Description types.String                         `tfsdk:"description"`
+	Type        types.Int64                          `tfsdk:"type"`
+	Required    types.Bool                           `tfsdk:"required"`
+	Choices     *[]*CommandResourceOptionChoiceModel `tfsdk:"choices"`
 }
+
+type CommandResourceOptionChoiceModel struct {
+	Name  types.String `tfsdk:"name"`
+	Value types.String `tfsdk:"value"`
+}
+
+//todo: bug - options is actually mandatory somewhere in the code, but it shouldn't be
+//todo: I think we are crossing thread boundaries with the underlying sdk http package
 
 func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 	c.ApplicationID = types.StringValue(command.ApplicationID)
@@ -56,6 +65,18 @@ func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 				Description: types.StringValue(option.Description),
 				Type:        types.Int64Value(int64(option.Type)),
 				Required:    types.BoolValue(option.Required),
+			}
+
+			if option.Choices != nil {
+				var choices []*CommandResourceOptionChoiceModel
+				for _, choice := range *option.Choices {
+					cChoice := &CommandResourceOptionChoiceModel{
+						Name:  types.StringValue(choice.Name),
+						Value: types.StringValue(fmt.Sprintf("%v", choice.Value)),
+					}
+					choices = append(choices, cChoice)
+				}
+				cOption.Choices = &choices
 			}
 
 			options = append(options, cOption)
@@ -124,6 +145,22 @@ func (c *commandResource) Schema(ctx context.Context, request resource.SchemaReq
 							Description: "Whether the option is required",
 							Required:    true,
 						},
+						"choices": schema.ListNestedAttribute{
+							Description: "The choices for the option",
+							Optional:    true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"name": schema.StringAttribute{
+										Description: "The choice's name",
+										Required:    true,
+									},
+									"value": schema.StringAttribute{
+										Description: "The choice's value",
+										Required:    true,
+									},
+								},
+							},
+						},
 					},
 				},
 			},
@@ -174,14 +211,27 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 
 	if plan.Options != nil {
 		var options []model.ApplicationCommandOption
-		for _, option := range *plan.Options {
+		for i, option := range *plan.Options {
 			options = append(options, model.ApplicationCommandOption{
 				Name:        option.Name.ValueString(),
 				Description: option.Description.ValueString(),
 				Type:        int(option.Type.ValueInt64()),
 				Required:    option.Required.ValueBool(),
 			})
+
+			if option.Choices != nil {
+				var choices []model.ApplicationCommandOptionChoice
+				for _, choice := range *option.Choices {
+					choices = append(choices, model.ApplicationCommandOptionChoice{
+						Name:  choice.Name.ValueString(),
+						Value: choice.Value.ValueString(),
+					})
+				}
+
+				options[i].Choices = &choices
+			}
 		}
+
 		createApplicationCommand.Options = &options
 	}
 
