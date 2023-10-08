@@ -19,4 +19,11 @@ jobs:
       - name: Check for changes
         run: |
           make generate
-          git status | grep -q "nothing to commit, working tree clean"
+          if git status | grep -q "nothing to commit, working tree clean" ; then
+            echo "No changes detected"
+            exit 0
+          else
+            echo "Changes detected, have you run make generate?"
+            exit 1
+          fi
+          
