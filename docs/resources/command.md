@@ -45,6 +45,10 @@ resource "discord-application_command" "poke" {
 - `name` (String) The name of the command - matches the command a user would type in discord
 - `type` (Number) The type of command - see discord application API documentation for more info
 
+### Optional
+
+- `options` (Attributes List) The options for the command (see [below for nested schema](#nestedatt--options))
+
 ### Read-Only
 
 - `command_id` (String) The ID of the command
