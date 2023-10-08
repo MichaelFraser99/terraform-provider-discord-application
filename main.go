@@ -10,7 +10,7 @@ import (
 )
 
 var (
-	version string = "0.1.2"
+	version string = "0.2.0"
 )
 
 // Provider documentation generation.
@@ -31,8 +31,7 @@ func main() {
 	}
 
 	opts := providerserver.ServeOpts{
-		// TODO: Update this string with the published name of your provider.
-		Address: "hashicorp.com/edu/terraform-provider-discord-application",
+		Address: "MichaelFraser99/discord-application",
 		Debug:   debug,
 	}
 

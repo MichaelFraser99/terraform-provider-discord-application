@@ -22,26 +22,49 @@ func NewCommandResource() resource.Resource {
 	return &commandResource{}
 }
 
-type commandResourceModel struct {
-	ApplicationID types.String `tfsdk:"application_id"`
-	CommandID     types.String `tfsdk:"command_id"`
-	Name          types.String `tfsdk:"name"`
-	Description   types.String `tfsdk:"description"`
-	Type          types.Int64  `tfsdk:"type"`
-	Options       types.List   `tfsdk:"options"` //todo
-	LastUpdated   types.String `tfsdk:"last_updated"`
+type CommandResourceModel struct {
+	ApplicationID types.String                   `tfsdk:"application_id"`
+	CommandID     types.String                   `tfsdk:"command_id"`
+	Name          types.String                   `tfsdk:"name"`
+	Description   types.String                   `tfsdk:"description"`
+	Type          types.Int64                    `tfsdk:"type"`
+	Options       *[]*CommandResourceOptionModel `tfsdk:"options"`
+	LastUpdated   types.String                   `tfsdk:"last_updated"`
 }
 
-type commandResourceOption struct {
+type CommandResourceOptionModel struct {
+	Name        types.String `tfsdk:"name"`
+	Description types.String `tfsdk:"description"`
+	Type        types.Int64  `tfsdk:"type"`
+	Required    types.Bool   `tfsdk:"required"`
 }
 
-func (c *commandResourceModel) fromCommand(command *model.ApplicationCommand) {
+func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 	c.ApplicationID = types.StringValue(command.ApplicationID)
 	c.CommandID = types.StringValue(command.ID)
 	c.Name = types.StringValue(command.Name)
 	c.Description = types.StringValue(command.Description)
 	c.Type = types.Int64Value(int64(command.Type))
 	c.LastUpdated = types.StringValue(time.Now().Format(time.RFC3339))
+	var options []*CommandResourceOptionModel
+
+	if command.Options != nil {
+		for _, option := range *command.Options {
+
+			cOption := &CommandResourceOptionModel{
+				Name:        types.StringValue(option.Name),
+				Description: types.StringValue(option.Description),
+				Type:        types.Int64Value(int64(option.Type)),
+			}
+
+			if option.Required != nil {
+				cOption.Required = types.BoolValue(*option.Required)
+			}
+
+			options = append(options, cOption)
+		}
+	}
+	c.Options = &options
 }
 
 type commandResource struct {
@@ -83,6 +106,30 @@ func (c *commandResource) Schema(ctx context.Context, request resource.SchemaReq
 				Description: "The last time the command was updated",
 				Computed:    true,
 			},
+			"options": schema.ListNestedAttribute{
+				Description: "The options for the command",
+				Optional:    true,
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"name": schema.StringAttribute{
+							Description: "The option's name / value",
+							Required:    true,
+						},
+						"description": schema.StringAttribute{
+							Description: "The option's description",
+							Optional:    true,
+						},
+						"type": schema.Int64Attribute{
+							Description: "The type of command - see discord application API documentation for more info",
+							Required:    true,
+						},
+						"required": schema.BoolAttribute{
+							Description: "Whether the option is required",
+							Required:    true,
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -114,7 +161,7 @@ func (c *commandResource) ImportState(ctx context.Context, req resource.ImportSt
 
 func (c *commandResource) Create(ctx context.Context, request resource.CreateRequest, response *resource.CreateResponse) {
 	// Retrieve values from plan
-	var plan commandResourceModel
+	var plan CommandResourceModel
 	diags := request.Plan.Get(ctx, &plan)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
@@ -147,7 +194,7 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 	}
 
 	// Map response body to schema and populate Computed attribute values
-	plan.fromCommand(command)
+	plan.FromCommand(command)
 
 	// Set state to fully populated data
 	diags = response.State.Set(ctx, plan)
@@ -158,7 +205,7 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 }
 
 func (c *commandResource) Read(ctx context.Context, request resource.ReadRequest, response *resource.ReadResponse) {
-	var state commandResourceModel
+	var state CommandResourceModel
 	diags := request.State.Get(ctx, &state)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
@@ -184,7 +231,7 @@ func (c *commandResource) Read(ctx context.Context, request resource.ReadRequest
 	}
 
 	// Overwrite items with refreshed state
-	state.fromCommand(command)
+	state.FromCommand(command)
 
 	// Set refreshed state
 	diags = response.State.Set(ctx, &state)
@@ -195,7 +242,7 @@ func (c *commandResource) Read(ctx context.Context, request resource.ReadRequest
 }
 
 func (c *commandResource) Update(ctx context.Context, request resource.UpdateRequest, response *resource.UpdateResponse) {
-	var state commandResourceModel
+	var state CommandResourceModel
 	diags := request.State.Get(ctx, &state)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
@@ -203,7 +250,7 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 	}
 
 	// Retrieve values from plan
-	var plan commandResourceModel
+	var plan CommandResourceModel
 	diags = request.Plan.Get(ctx, &plan)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
@@ -235,7 +282,7 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 	}
 
 	// Update resource state with updated items and timestamp
-	plan.fromCommand(updatedCommand)
+	plan.FromCommand(updatedCommand)
 
 	diags = response.State.Set(ctx, plan)
 	response.Diagnostics.Append(diags...)
@@ -245,7 +292,7 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 }
 
 func (c *commandResource) Delete(ctx context.Context, request resource.DeleteRequest, response *resource.DeleteResponse) {
-	var state commandResourceModel
+	var state CommandResourceModel
 	diags := request.State.Get(ctx, &state)
 	response.Diagnostics.Append(diags...)
 	if response.Diagnostics.HasError() {
