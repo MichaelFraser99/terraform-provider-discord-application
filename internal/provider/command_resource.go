@@ -349,8 +349,9 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 
 	// Update existing command
 	updatedCommand, sdkResponse, err := c.client.ApplicationCommand.PatchCommand(ctx, plan.ApplicationID.ValueString(), state.CommandID.ValueString(), &command)
-	tCommandBytes, _ := json.Marshal(updatedCommand)
-	response.Diagnostics.AddError("debug_test", string(tCommandBytes))
+	tCommandBytes, _ := json.Marshal(updatedCommand)                   //todo: remove
+	response.Diagnostics.AddError("debug_test", string(tCommandBytes)) //todo: remove
+	return
 	if err != nil {
 		response.Diagnostics.AddError(
 			"Error Updating Discord Application Command",
