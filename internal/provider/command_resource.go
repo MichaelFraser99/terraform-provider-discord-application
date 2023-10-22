@@ -219,7 +219,7 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 				}
 			}
 			if !found {
-				response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", i))
+				response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", option.Type.ValueInt64()))
 			}
 			o := model.ApplicationCommandOption{
 				Name:        option.Name.ValueString(),
@@ -347,7 +347,7 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 			}
 		}
 		if !found {
-			response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", i))
+			response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", option.Type.ValueInt64()))
 		}
 
 		var choices []model.ApplicationCommandOptionChoice
