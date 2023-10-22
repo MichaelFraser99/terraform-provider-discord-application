@@ -212,6 +212,11 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 	if plan.Options != nil {
 		var options []model.ApplicationCommandOption
 		for _, option := range *plan.Options {
+			for _, i := range []int64{3, 4, 5, 10} {
+				if i == option.Type.ValueInt64() {
+					response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", i))
+				}
+			}
 			o := model.ApplicationCommandOption{
 				Name:        option.Name.ValueString(),
 				Description: option.Description.ValueString(),
@@ -235,6 +240,10 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 		}
 
 		createApplicationCommand.Options = options
+	}
+
+	if response.Diagnostics.HasError() {
+		return
 	}
 
 	// Create new command

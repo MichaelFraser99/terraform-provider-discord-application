@@ -7,7 +7,7 @@ resource "discord-application_command" "poke" {
     {
       name = "user"
       description = "the user to poke"
-      type = 3
+      type = 6
       required = true
       choices = [
         {
