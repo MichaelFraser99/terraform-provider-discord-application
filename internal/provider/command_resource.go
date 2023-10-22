@@ -23,21 +23,21 @@ func NewCommandResource() resource.Resource {
 }
 
 type CommandResourceModel struct {
-	ApplicationID types.String                   `tfsdk:"application_id"`
-	CommandID     types.String                   `tfsdk:"command_id"`
-	Name          types.String                   `tfsdk:"name"`
-	Description   types.String                   `tfsdk:"description"`
-	Type          types.Int64                    `tfsdk:"type"`
-	Options       *[]*CommandResourceOptionModel `tfsdk:"options"`
-	LastUpdated   types.String                   `tfsdk:"last_updated"`
+	ApplicationID types.String                  `tfsdk:"application_id"`
+	CommandID     types.String                  `tfsdk:"command_id"`
+	Name          types.String                  `tfsdk:"name"`
+	Description   types.String                  `tfsdk:"description"`
+	Type          types.Int64                   `tfsdk:"type"`
+	Options       *[]CommandResourceOptionModel `tfsdk:"options"`
+	LastUpdated   types.String                  `tfsdk:"last_updated"`
 }
 
 type CommandResourceOptionModel struct {
-	Name        types.String                         `tfsdk:"name"`
-	Description types.String                         `tfsdk:"description"`
-	Type        types.Int64                          `tfsdk:"type"`
-	Required    types.Bool                           `tfsdk:"required"`
-	Choices     *[]*CommandResourceOptionChoiceModel `tfsdk:"choices"`
+	Name        types.String                        `tfsdk:"name"`
+	Description types.String                        `tfsdk:"description"`
+	Type        types.Int64                         `tfsdk:"type"`
+	Required    types.Bool                          `tfsdk:"required"`
+	Choices     *[]CommandResourceOptionChoiceModel `tfsdk:"choices"`
 }
 
 type CommandResourceOptionChoiceModel struct {
@@ -55,12 +55,12 @@ func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 	c.Description = types.StringValue(command.Description)
 	c.Type = types.Int64Value(int64(command.Type))
 	c.LastUpdated = types.StringValue(time.Now().Format(time.RFC3339))
-	var options []*CommandResourceOptionModel
+	var options []CommandResourceOptionModel
 
 	if command.Options != nil {
 		for _, option := range command.Options {
 
-			cOption := &CommandResourceOptionModel{
+			cOption := CommandResourceOptionModel{
 				Name:        types.StringValue(option.Name),
 				Description: types.StringValue(option.Description),
 				Type:        types.Int64Value(int64(option.Type)),
@@ -68,9 +68,9 @@ func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 			}
 
 			if option.Choices != nil {
-				var choices []*CommandResourceOptionChoiceModel
+				var choices []CommandResourceOptionChoiceModel
 				for _, choice := range option.Choices {
-					cChoice := &CommandResourceOptionChoiceModel{
+					cChoice := CommandResourceOptionChoiceModel{
 						Name:  types.StringValue(choice.Name),
 						Value: types.StringValue(fmt.Sprintf("%v", choice.Value)),
 					}
@@ -327,11 +327,21 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 
 	var options []model.ApplicationCommandOption
 	for _, option := range *plan.Options {
+
+		var choices []model.ApplicationCommandOptionChoice
+		for _, choice := range *option.Choices {
+			choices = append(choices, model.ApplicationCommandOptionChoice{
+				Name:  choice.Name.ValueString(),
+				Value: choice.Value.ValueString(),
+			})
+		}
+
 		options = append(options, model.ApplicationCommandOption{
 			Name:        option.Name.ValueString(),
 			Description: option.Description.ValueString(),
 			Type:        int(option.Type.ValueInt64()),
 			Required:    option.Required.ValueBool(),
+			Choices:     choices,
 		})
 	}
 	command.Options = options
