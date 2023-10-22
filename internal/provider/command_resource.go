@@ -23,21 +23,30 @@ func NewCommandResource() resource.Resource {
 }
 
 type CommandResourceModel struct {
-	ApplicationID types.String                   `tfsdk:"application_id"`
-	CommandID     types.String                   `tfsdk:"command_id"`
-	Name          types.String                   `tfsdk:"name"`
-	Description   types.String                   `tfsdk:"description"`
-	Type          types.Int64                    `tfsdk:"type"`
-	Options       *[]*CommandResourceOptionModel `tfsdk:"options"`
-	LastUpdated   types.String                   `tfsdk:"last_updated"`
+	ApplicationID types.String                  `tfsdk:"application_id"`
+	CommandID     types.String                  `tfsdk:"command_id"`
+	Name          types.String                  `tfsdk:"name"`
+	Description   types.String                  `tfsdk:"description"`
+	Type          types.Int64                   `tfsdk:"type"`
+	Options       *[]CommandResourceOptionModel `tfsdk:"options"`
+	LastUpdated   types.String                  `tfsdk:"last_updated"`
 }
 
 type CommandResourceOptionModel struct {
-	Name        types.String `tfsdk:"name"`
-	Description types.String `tfsdk:"description"`
-	Type        types.Int64  `tfsdk:"type"`
-	Required    types.Bool   `tfsdk:"required"`
+	Name        types.String                        `tfsdk:"name"`
+	Description types.String                        `tfsdk:"description"`
+	Type        types.Int64                         `tfsdk:"type"`
+	Required    types.Bool                          `tfsdk:"required"`
+	Choices     *[]CommandResourceOptionChoiceModel `tfsdk:"choices"`
 }
+
+type CommandResourceOptionChoiceModel struct {
+	Name  types.String `tfsdk:"name"`
+	Value types.String `tfsdk:"value"`
+}
+
+//todo: bug - options is actually mandatory somewhere in the code, but it shouldn't be
+//todo: I think we are crossing thread boundaries with the underlying sdk http package
 
 func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 	c.ApplicationID = types.StringValue(command.ApplicationID)
@@ -46,16 +55,28 @@ func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 	c.Description = types.StringValue(command.Description)
 	c.Type = types.Int64Value(int64(command.Type))
 	c.LastUpdated = types.StringValue(time.Now().Format(time.RFC3339))
-	var options []*CommandResourceOptionModel
+	var options []CommandResourceOptionModel
 
 	if command.Options != nil {
-		for _, option := range *command.Options {
+		for _, option := range command.Options {
 
-			cOption := &CommandResourceOptionModel{
+			cOption := CommandResourceOptionModel{
 				Name:        types.StringValue(option.Name),
 				Description: types.StringValue(option.Description),
 				Type:        types.Int64Value(int64(option.Type)),
 				Required:    types.BoolValue(option.Required),
+			}
+
+			if option.Choices != nil {
+				var choices []CommandResourceOptionChoiceModel
+				for _, choice := range option.Choices {
+					cChoice := CommandResourceOptionChoiceModel{
+						Name:  types.StringValue(choice.Name),
+						Value: types.StringValue(fmt.Sprintf("%v", choice.Value)),
+					}
+					choices = append(choices, cChoice)
+				}
+				cOption.Choices = &choices
 			}
 
 			options = append(options, cOption)
@@ -114,15 +135,31 @@ func (c *commandResource) Schema(ctx context.Context, request resource.SchemaReq
 						},
 						"description": schema.StringAttribute{
 							Description: "The option's description",
-							Optional:    true,
+							Required:    true,
 						},
 						"type": schema.Int64Attribute{
-							Description: "The type of command - see discord application API documentation for more info",
+							Description: "The type of command - see discord application API documentation for more info. Currently restricted to types 1, 3, 4, 5, and 10",
 							Required:    true,
 						},
 						"required": schema.BoolAttribute{
 							Description: "Whether the option is required",
 							Required:    true,
+						},
+						"choices": schema.ListNestedAttribute{
+							Description: "The choices for the option",
+							Optional:    true,
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"name": schema.StringAttribute{
+										Description: "The choice's name",
+										Required:    true,
+									},
+									"value": schema.StringAttribute{
+										Description: "The choice's value",
+										Required:    true,
+									},
+								},
+							},
 						},
 					},
 				},
@@ -175,14 +212,42 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 	if plan.Options != nil {
 		var options []model.ApplicationCommandOption
 		for _, option := range *plan.Options {
-			options = append(options, model.ApplicationCommandOption{
+			var found bool
+			for _, i := range []int64{1, 3, 4, 5, 10} {
+				if i == option.Type.ValueInt64() {
+					found = true
+				}
+			}
+			if !found {
+				response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 1, 3, 4, 5, or 10)", option.Type.ValueInt64()))
+			}
+			o := model.ApplicationCommandOption{
 				Name:        option.Name.ValueString(),
 				Description: option.Description.ValueString(),
 				Type:        int(option.Type.ValueInt64()),
 				Required:    option.Required.ValueBool(),
-			})
+			}
+
+			if option.Choices != nil {
+				var choices []model.ApplicationCommandOptionChoice
+				for _, choice := range *option.Choices {
+					choices = append(choices, model.ApplicationCommandOptionChoice{
+						Name:  choice.Name.ValueString(),
+						Value: choice.Value.ValueString(),
+					})
+				}
+
+				o.Choices = choices
+			}
+
+			options = append(options, o)
 		}
-		createApplicationCommand.Options = &options
+
+		createApplicationCommand.Options = options
+	}
+
+	if response.Diagnostics.HasError() {
+		return
 	}
 
 	// Create new command
@@ -275,14 +340,37 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 
 	var options []model.ApplicationCommandOption
 	for _, option := range *plan.Options {
+		var found bool
+		for _, i := range []int64{1, 3, 4, 5, 10} {
+			if i == option.Type.ValueInt64() {
+				found = true
+			}
+		}
+		if !found {
+			response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 1, 3, 4, 5, or 10)", option.Type.ValueInt64()))
+		}
+
+		var choices []model.ApplicationCommandOptionChoice
+		for _, choice := range *option.Choices {
+			choices = append(choices, model.ApplicationCommandOptionChoice{
+				Name:  choice.Name.ValueString(),
+				Value: choice.Value.ValueString(),
+			})
+		}
+
 		options = append(options, model.ApplicationCommandOption{
 			Name:        option.Name.ValueString(),
 			Description: option.Description.ValueString(),
 			Type:        int(option.Type.ValueInt64()),
 			Required:    option.Required.ValueBool(),
+			Choices:     choices,
 		})
 	}
-	command.Options = &options
+	command.Options = options
+
+	if response.Diagnostics.HasError() {
+		return
+	}
 
 	// Update existing command
 	updatedCommand, sdkResponse, err := c.client.ApplicationCommand.PatchCommand(ctx, plan.ApplicationID.ValueString(), state.CommandID.ValueString(), &command)

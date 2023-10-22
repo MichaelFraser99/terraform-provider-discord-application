@@ -22,8 +22,14 @@ resource "discord-application_command" "poke" {
     {
       name = "user"
       description = "the user to poke"
-      type = 6
+      type = 3
       required = true
+      choices = [
+        {
+          name = "user1"
+          value = "1234567890"
+        }
+      ]
     },
     {
       name = "message"
@@ -59,13 +65,22 @@ resource "discord-application_command" "poke" {
 
 Required:
 
+- `description` (String) The option's description
 - `name` (String) The option's name / value
 - `required` (Boolean) Whether the option is required
-- `type` (Number) The type of command - see discord application API documentation for more info
+- `type` (Number) The type of command - see discord application API documentation for more info. Currently restricted to types 1, 3, 4, 5, and 10
 
 Optional:
 
-- `description` (String) The option's description
+- `choices` (Attributes List) The choices for the option (see [below for nested schema](#nestedatt--options--choices))
+
+<a id="nestedatt--options--choices"></a>
+### Nested Schema for `options.choices`
+
+Required:
+
+- `name` (String) The choice's name
+- `value` (String) The choice's value
 
 ## Import
 

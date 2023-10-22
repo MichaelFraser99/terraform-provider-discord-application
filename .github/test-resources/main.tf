@@ -7,8 +7,14 @@ resource "discord-application_command" "poke" {
     {
       name = "user"
       description = "the user to poke"
-      type = 6
+      type = 3
       required = true
+      choices = [
+        {
+          name = "user1"
+          value = "1234567890"
+        }
+      ]
     },
     {
       name = "message"
@@ -17,4 +23,11 @@ resource "discord-application_command" "poke" {
       required = false
     }
   ]
+}
+
+resource "discord-application_command" "hello" {
+  application_id = var.application_id
+  name = "hello"
+  description = "hello world"
+  type = 1
 }
