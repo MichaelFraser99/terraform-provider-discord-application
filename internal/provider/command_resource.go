@@ -240,7 +240,7 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 
 	// Create new command
 	command, sdkResponse, err := c.client.ApplicationCommand.CreateCommand(ctx, plan.ApplicationID.ValueString(), createApplicationCommand)
-	oBytes, _ := json.Marshal(command)
+	oBytes, _ := json.Marshal(createApplicationCommand)
 	rBytes, _ := json.Marshal(sdkResponse)
 	cBytes, _ := json.Marshal(command)
 	response.Diagnostics.AddError("test_input", string(oBytes))
