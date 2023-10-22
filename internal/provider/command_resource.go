@@ -240,6 +240,13 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 
 	// Create new command
 	command, sdkResponse, err := c.client.ApplicationCommand.CreateCommand(ctx, plan.ApplicationID.ValueString(), createApplicationCommand)
+	oBytes, _ := json.Marshal(command)
+	rBytes, _ := json.Marshal(sdkResponse)
+	cBytes, _ := json.Marshal(command)
+	response.Diagnostics.AddError("test_input", string(oBytes))
+	response.Diagnostics.AddError("test_response", string(rBytes))
+	response.Diagnostics.AddError("test_output", string(cBytes))
+	return
 	if err != nil {
 		response.Diagnostics.AddError(
 			"Error creating command",
@@ -349,9 +356,6 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 
 	// Update existing command
 	updatedCommand, sdkResponse, err := c.client.ApplicationCommand.PatchCommand(ctx, plan.ApplicationID.ValueString(), state.CommandID.ValueString(), &command)
-	tCommandBytes, _ := json.Marshal(updatedCommand)                   //todo: remove
-	response.Diagnostics.AddError("debug_test", string(tCommandBytes)) //todo: remove
-	return
 	if err != nil {
 		response.Diagnostics.AddError(
 			"Error Updating Discord Application Command",
