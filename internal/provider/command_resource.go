@@ -213,13 +213,13 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 		var options []model.ApplicationCommandOption
 		for _, option := range *plan.Options {
 			var found bool
-			for _, i := range []int64{3, 4, 5, 10} {
+			for _, i := range []int64{1, 3, 4, 5, 10} {
 				if i == option.Type.ValueInt64() {
 					found = true
 				}
 			}
 			if !found {
-				response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", option.Type.ValueInt64()))
+				response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 1, 3, 4, 5, or 10)", option.Type.ValueInt64()))
 			}
 			o := model.ApplicationCommandOption{
 				Name:        option.Name.ValueString(),
@@ -341,13 +341,13 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 	var options []model.ApplicationCommandOption
 	for _, option := range *plan.Options {
 		var found bool
-		for _, i := range []int64{3, 4, 5, 10} {
+		for _, i := range []int64{1, 3, 4, 5, 10} {
 			if i == option.Type.ValueInt64() {
 				found = true
 			}
 		}
 		if !found {
-			response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", option.Type.ValueInt64()))
+			response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 1, 3, 4, 5, or 10)", option.Type.ValueInt64()))
 		}
 
 		var choices []model.ApplicationCommandOptionChoice
