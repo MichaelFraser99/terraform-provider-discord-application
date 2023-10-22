@@ -2,7 +2,6 @@ package provider
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"github.com/MichaelFraser99/discord-application-sdk/discord/client"
 	"github.com/MichaelFraser99/discord-application-sdk/discord/model"
@@ -240,13 +239,6 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 
 	// Create new command
 	command, sdkResponse, err := c.client.ApplicationCommand.CreateCommand(ctx, plan.ApplicationID.ValueString(), createApplicationCommand)
-	oBytes, _ := json.Marshal(createApplicationCommand)
-	rBytes, _ := json.Marshal(sdkResponse)
-	cBytes, _ := json.Marshal(command)
-	response.Diagnostics.AddError("test_input", string(oBytes))
-	response.Diagnostics.AddError("test_response", string(rBytes))
-	response.Diagnostics.AddError("test_output", string(cBytes))
-	return
 	if err != nil {
 		response.Diagnostics.AddError(
 			"Error creating command",
