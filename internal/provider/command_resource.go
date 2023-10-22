@@ -138,7 +138,7 @@ func (c *commandResource) Schema(ctx context.Context, request resource.SchemaReq
 							Required:    true,
 						},
 						"type": schema.Int64Attribute{
-							Description: "The type of command - see discord application API documentation for more info. Currently restricted to types 3, 4, 5, and 10",
+							Description: "The type of command - see discord application API documentation for more info. Currently restricted to types 1, 3, 4, 5, and 10",
 							Required:    true,
 						},
 						"required": schema.BoolAttribute{

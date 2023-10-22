@@ -68,7 +68,7 @@ Required:
 - `description` (String) The option's description
 - `name` (String) The option's name / value
 - `required` (Boolean) Whether the option is required
-- `type` (Number) The type of command - see discord application API documentation for more info. Currently restricted to types 3, 4, 5, and 10
+- `type` (Number) The type of command - see discord application API documentation for more info. Currently restricted to types 1, 3, 4, 5, and 10
 
 Optional:
 
