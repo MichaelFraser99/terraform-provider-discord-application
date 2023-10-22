@@ -212,10 +212,14 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 	if plan.Options != nil {
 		var options []model.ApplicationCommandOption
 		for _, option := range *plan.Options {
+			var found bool
 			for _, i := range []int64{3, 4, 5, 10} {
 				if i == option.Type.ValueInt64() {
-					response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", i))
+					found = true
 				}
+			}
+			if !found {
+				response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", i))
 			}
 			o := model.ApplicationCommandOption{
 				Name:        option.Name.ValueString(),
@@ -336,6 +340,15 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 
 	var options []model.ApplicationCommandOption
 	for _, option := range *plan.Options {
+		var found bool
+		for _, i := range []int64{3, 4, 5, 10} {
+			if i == option.Type.ValueInt64() {
+				found = true
+			}
+		}
+		if !found {
+			response.Diagnostics.AddError("Invalid option type", fmt.Sprintf("Option type %d is not supported (should be one of 3, 4, 5, or 10)", i))
+		}
 
 		var choices []model.ApplicationCommandOptionChoice
 		for _, choice := range *option.Choices {
@@ -354,6 +367,10 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 		})
 	}
 	command.Options = options
+
+	if response.Diagnostics.HasError() {
+		return
+	}
 
 	// Update existing command
 	updatedCommand, sdkResponse, err := c.client.ApplicationCommand.PatchCommand(ctx, plan.ApplicationID.ValueString(), state.CommandID.ValueString(), &command)
