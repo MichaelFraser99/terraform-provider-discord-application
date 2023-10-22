@@ -58,7 +58,7 @@ func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 	var options []*CommandResourceOptionModel
 
 	if command.Options != nil {
-		for _, option := range *command.Options {
+		for _, option := range command.Options {
 
 			cOption := &CommandResourceOptionModel{
 				Name:        types.StringValue(option.Name),
@@ -69,7 +69,7 @@ func (c *CommandResourceModel) FromCommand(command *model.ApplicationCommand) {
 
 			if option.Choices != nil {
 				var choices []*CommandResourceOptionChoiceModel
-				for _, choice := range *option.Choices {
+				for _, choice := range option.Choices {
 					cChoice := &CommandResourceOptionChoiceModel{
 						Name:  types.StringValue(choice.Name),
 						Value: types.StringValue(fmt.Sprintf("%v", choice.Value)),
@@ -135,7 +135,7 @@ func (c *commandResource) Schema(ctx context.Context, request resource.SchemaReq
 						},
 						"description": schema.StringAttribute{
 							Description: "The option's description",
-							Optional:    true,
+							Required:    true,
 						},
 						"type": schema.Int64Attribute{
 							Description: "The type of command - see discord application API documentation for more info",
@@ -211,13 +211,13 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 
 	if plan.Options != nil {
 		var options []model.ApplicationCommandOption
-		for i, option := range *plan.Options {
-			options = append(options, model.ApplicationCommandOption{
+		for _, option := range *plan.Options {
+			o := model.ApplicationCommandOption{
 				Name:        option.Name.ValueString(),
 				Description: option.Description.ValueString(),
 				Type:        int(option.Type.ValueInt64()),
 				Required:    option.Required.ValueBool(),
-			})
+			}
 
 			if option.Choices != nil {
 				var choices []model.ApplicationCommandOptionChoice
@@ -228,11 +228,13 @@ func (c *commandResource) Create(ctx context.Context, request resource.CreateReq
 					})
 				}
 
-				options[i].Choices = &choices
+				o.Choices = choices
 			}
+
+			options = append(options, o)
 		}
 
-		createApplicationCommand.Options = &options
+		createApplicationCommand.Options = options
 	}
 
 	// Create new command
@@ -332,7 +334,7 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 			Required:    option.Required.ValueBool(),
 		})
 	}
-	command.Options = &options
+	command.Options = options
 
 	// Update existing command
 	updatedCommand, sdkResponse, err := c.client.ApplicationCommand.PatchCommand(ctx, plan.ApplicationID.ValueString(), state.CommandID.ValueString(), &command)
