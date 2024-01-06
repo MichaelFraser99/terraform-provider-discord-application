@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	sdkConfig "github.com/MichaelFraser99/discord-application-sdk/discord/config"
+	"github.com/MichaelFraser99/discord-application-sdk/discord/utils"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"net/http"
@@ -114,7 +115,7 @@ func (p *DiscordProvider) Configure(ctx context.Context, req provider.ConfigureR
 	discordApplicationSdkConfig := sdkConfig.NewConfig(
 		sdkConfig.TOKEN_TYPE_BOT,
 		token,
-		baseUrl,
+		utils.String(baseUrl),
 		http.DefaultClient,
 	)
 	sdkClient := client.NewClient(discordApplicationSdkConfig)
