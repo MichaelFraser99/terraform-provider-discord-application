@@ -297,10 +297,16 @@ func (c *commandResource) Read(ctx context.Context, request resource.ReadRequest
 		return
 	}
 
+	if sdkResponse.StatusCode == 404 {
+		//Mark as gone
+		response.State.RemoveResource(ctx)
+		return
+	}
+
 	if sdkResponse.StatusCode != 200 {
 		response.Diagnostics.AddError(
 			"Error Reading Discord Application Command",
-			"Could not read Discord Application Command | ID: "+state.CommandID.ValueString()+" | Application ID: "+state.ApplicationID.ValueString()+": "+sdkResponse.Status,
+			"Discord API returned an error code | ID: "+state.CommandID.ValueString()+" | Application ID: "+state.ApplicationID.ValueString()+" | Error: "+sdkResponse.Status,
 		)
 		return
 	}
@@ -334,7 +340,7 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 
 	// Generate API request body from plan
 	command := model.PatchApplicationCommand{
-		Name:        plan.Name.ValueStringPointer(),
+		Name:        plan.Name.ValueString(),
 		Description: plan.Description.ValueStringPointer(),
 	}
 
@@ -351,11 +357,13 @@ func (c *commandResource) Update(ctx context.Context, request resource.UpdateReq
 		}
 
 		var choices []model.ApplicationCommandOptionChoice
-		for _, choice := range *option.Choices {
-			choices = append(choices, model.ApplicationCommandOptionChoice{
-				Name:  choice.Name.ValueString(),
-				Value: choice.Value.ValueString(),
-			})
+		if option.Choices != nil {
+			for _, choice := range *option.Choices {
+				choices = append(choices, model.ApplicationCommandOptionChoice{
+					Name:  choice.Name.ValueString(),
+					Value: choice.Value.ValueString(),
+				})
+			}
 		}
 
 		options = append(options, model.ApplicationCommandOption{

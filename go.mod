@@ -3,7 +3,7 @@ module github.com/MichaelFraser99/terraform-provider-discord-application
 go 1.21
 
 require (
-	github.com/MichaelFraser99/discord-application-sdk v1.2.2
+	github.com/MichaelFraser99/discord-application-sdk v1.3.0
 	github.com/hashicorp/terraform-plugin-docs v0.14.1
 	github.com/hashicorp/terraform-plugin-framework v1.2.0
 )
@@ -42,7 +42,7 @@ require (
 	github.com/imdario/mergo v0.3.13 // indirect
 	github.com/leodido/go-urn v1.2.4 // indirect
 	github.com/mattn/go-colorable v0.1.13 // indirect
-	github.com/mattn/go-isatty v0.0.16 // indirect
+	github.com/mattn/go-isatty v0.0.18 // indirect
 	github.com/mitchellh/cli v1.1.5 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/go-testing-interface v1.14.1 // indirect
