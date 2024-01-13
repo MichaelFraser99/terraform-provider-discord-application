@@ -133,5 +133,6 @@ func (p *DiscordProvider) DataSources(_ context.Context) []func() datasource.Dat
 func (p *DiscordProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		NewCommandResource,
+		NewInteractionsEndpointResource,
 	}
 }
